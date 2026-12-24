@@ -81,8 +81,7 @@ impl<'a> Packet<'a> {
             }
             Body::Status { sent, status } => {
                 head(w, self.call, sent, 3)?;
-                w.varint(status.code as u64)?;
-                w.bytes(status.text.as_bytes())
+                status.write(w)
             }
         }
     }

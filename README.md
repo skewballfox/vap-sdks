@@ -1,37 +1,46 @@
-# VAP SDKs
+# vap-sdks
 
-Libraries for building parts of a voice assistant with VAP, the [Voice Assistant Protocol](https://github.com/skewballfox/voice-assistant-protocol/tree/v1-draft-spec/protocol). **Early work: the protocol is a draft, and nothing here can connect to anything yet.**
+SDKs for VAP, the [Voice Assistant Protocol](https://github.com/skewballfox/voice-assistant-protocol/tree/v1-draft-spec/protocol). They are optional: the specification and [vap-proto](https://github.com/skewballfox/vap-proto) are enough to build a component in any language.
 
-**You do not need these.** The [contract](https://github.com/skewballfox/vap-proto) and the specification are enough to build a component in any language. If something works only with an SDK, that is an error in the specification.
+**Status:** early work. The Rust crates write and read messages, but cannot connect yet.
 
-## Rust
+## Rust crates
 
-Each layer uses only the ones above it:
+| Crate | Purpose |
+|---|---|
+| [`coap-calls`](rust/coap-calls) | Protobuf service calls as CoAP messages. `no_std`, no heap |
+| [`coap-calls-build`](rust/coap-calls-build) | Code generator for any protobuf contract, for use in `build.rs` |
+| [`vap-messages`](rust/vap-messages) | The messages and calls of VAP |
 
-| Crate | What it does | Knows about VAP? |
-|---|---|---|
-| [`coap-calls`](rust/coap-calls) | Turns protobuf calls into CoAP messages, and back. No std, no heap | No |
-| [`coap-calls-build`](rust/coap-calls-build) | Generates messages and calls from any protobuf contract, in a build script | No |
-| [`vap-messages`](rust/vap-messages) | What the generator makes from the VAP contract | Yes |
+## Usage
 
-Still to come: resending and reports, encryption (OSCORE), connecting and pairing, and then a crate for each role, such as a satellite.
+The crates are not on crates.io yet:
 
-### For other projects
+```toml
+[dependencies]
+coap-calls = { git = "https://github.com/skewballfox/vap-sdks" }
+vap-messages = { git = "https://github.com/skewballfox/vap-sdks" }
+```
 
-The first two crates work with any contract. [`examples/thermostat`](rust/examples/thermostat) is a small one that has nothing to do with VAP. When you compile, the generator reads:
+```rust
+use coap_calls::message;
+use vap_messages::fixed::vap::v1alpha1::{StopSpeakingRequest, satellite_service::StopSpeaking};
 
-- **the services,** and encodes the CoAP path of each method
-- **the size limits,** from [Protovalidate](https://github.com/bufbuild/protovalidate) rules. So messages without a heap need no second list of sizes. A field with no limit is an error
-- **how each stream delivers,** from the options in `calls/v1alpha1/delivery.proto`. Without them, streams are reliable
+let mut buf = [0; 128];
+let len = message::request::<StopSpeaking>(&StopSpeakingRequest { speak: 1 }, &mut buf)?;
+```
 
-Messages come from [micropb](https://github.com/YuhanLiin/micropb). `protoc` is not needed.
+To use the generator with your own contract, see [`examples/thermostat`](rust/examples/thermostat).
 
-## Test data
+## Development
 
-[`testdata/calls.jsonl`](testdata) has the messages of the specification's example conversations as bytes. Python's protobuf library made them, and they share no code with the SDKs. An implementation in any language can use them.
+Needs Rust, [just](https://just.systems) and `rustup target add thumbv7em-none-eabihf`.
 
-## Working on this
+```sh
+just check       # run every check
+just pull-proto  # update proto/, which is a copy of vap-proto
+```
 
-`just check` runs every check. `proto/` is a copy of the contract: do not change it here. `just pull-proto` gets the newest one.
+## License
 
-The license is BSD 3-Clause. `buf/validate/validate.proto` belongs to Buf Technologies, under the Apache License 2.0.
+[BSD 3-Clause](LICENSE). The bundled `buf/validate/validate.proto` is Apache-2.0, by Buf Technologies.

@@ -85,6 +85,11 @@ fn failures() {
     let n = message::failure(status, &mut b).unwrap();
     assert_eq!(b[..3], [0xa1, 0xff, 12]); // 5.01
     assert_eq!(Status::decode(&b[2..n]), Some(status));
+    // A long text is cut to 128 bytes, and not inside a character.
+    let text = "é".repeat(63) + "a" + &"é".repeat(9);
+    let mut b = [0; 200];
+    let n = message::failure(Status { code: Code::Internal, text: &text }, &mut b).unwrap();
+    assert_eq!(Status::decode(&b[2..n]).unwrap().text, &text[..127]);
     assert_eq!(Code::from(16), Code::Unauthenticated);
     assert_eq!(Code::from(99), Code::Unknown);
     for (i, c) in Code::ALL.into_iter().enumerate() {

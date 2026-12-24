@@ -7,7 +7,7 @@ use coap_message::{MessageOption, ReadableMessage};
 use micropb::MessageEncode;
 
 const POST: u8 = 0x02;
-/// The specification does not name the code for success yet. 2.04 (Changed) is the usual answer to POST.
+/// 2.04 (Changed): the answer to a successful single call, and to a packet that asks for a response (rule X18).
 pub const SUCCESS: u8 = 0x44;
 const URI_PATH: u16 = 11;
 const NO_RESPONSE: u16 = 258;
@@ -46,8 +46,7 @@ pub fn response<M: Method>(m: &M::Response, buf: &mut [u8]) -> Result<usize, Too
 pub fn failure(status: Status, buf: &mut [u8]) -> Result<usize, TooSmall> {
     let mut w = Writer::new(buf);
     w.bytes(&[status.code.coap(), MARKER])?;
-    w.varint(status.code as u64)?;
-    w.bytes(status.text.as_bytes())?;
+    status.write(&mut w)?;
     Ok(w.used())
 }
 

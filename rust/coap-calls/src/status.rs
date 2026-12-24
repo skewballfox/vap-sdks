@@ -65,11 +65,20 @@ impl From<u64> for Code {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Status<'a> {
     pub code: Code,
+    /// For logs. When written, it is cut to [`Status::MAX_TEXT`] bytes.
     pub text: &'a str,
 }
 
 impl<'a> Status<'a> {
     pub const OK: Status<'static> = Status { code: Code::Ok, text: "" };
+
+    /// The longest text that may be sent (rule X6).
+    pub const MAX_TEXT: usize = 128;
+
+    pub(crate) fn write(&self, w: &mut crate::Writer) -> Result<(), crate::TooSmall> {
+        w.varint(self.code as u64)?;
+        w.bytes(&self.text.as_bytes()[..self.text.floor_char_boundary(Self::MAX_TEXT)])
+    }
 
     /// `None` if the bytes are not a status.
     pub fn decode(mut b: &'a [u8]) -> Option<Self> {

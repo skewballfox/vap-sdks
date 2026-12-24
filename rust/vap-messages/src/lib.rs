@@ -7,6 +7,17 @@
 //! - `heap` (feature `heap`) keeps text, bytes and lists on the heap. It does not check the limits of the contract.
 //!
 //! Both encode to the same bytes.
+//!
+#![cfg_attr(feature = "fixed", doc = "```")]
+#![cfg_attr(not(feature = "fixed"), doc = "```ignore")]
+//! use coap_calls::message;
+//! use vap_messages::fixed::vap::v1alpha1::{StopSpeakingRequest, satellite_service::StopSpeaking};
+//!
+//! let mut buf = [0; 128];
+//! let len = message::request::<StopSpeaking>(&StopSpeakingRequest { speak: 1 }, &mut buf)?;
+//! # assert_eq!(buf[..len][len - 3..], [0xff, 0x08, 1]);
+//! # Ok::<_, coap_calls::TooSmall>(())
+//! ```
 #![no_std]
 
 #[cfg(feature = "heap")]

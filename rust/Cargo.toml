@@ -5,7 +5,7 @@ members = ["coap-calls", "coap-calls-build", "examples/thermostat", "vap-message
 [workspace.package]
 version = "0.1.0"
 edition = "2024"
-rust-version = "1.88"
+rust-version = "1.91"
 license = "BSD-3-Clause"
 repository = "https://github.com/skewballfox/vap-sdks"
 publish = false
