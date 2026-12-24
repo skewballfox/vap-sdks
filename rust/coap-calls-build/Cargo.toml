@@ -1,0 +1,19 @@
+[package]
+name = "coap-calls-build"
+description = "Generates Rust messages and CoAP calls from a protobuf contract, for use in build scripts. Knows nothing about voice"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+micropb-gen.workspace = true
+proc-macro2 = "1"
+prost-reflect = "0.16"
+protox = "0.10"
+quote = "1"
+
+[lints]
+workspace = true

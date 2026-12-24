@@ -1,0 +1,43 @@
+// A small contract that has nothing to do with VAP. It shows that the generator works for any contract.
+syntax = "proto3";
+package home.v1;
+
+import "buf/validate/validate.proto";
+import "calls/v1alpha1/delivery.proto";
+
+service ThermostatService {
+  // One message in each direction.
+  rpc SetTarget(SetTargetRequest) returns (SetTargetResponse) {
+    option idempotency_level = IDEMPOTENT;
+  }
+  // The newest temperature matters, and a lost one does not.
+  rpc Watch(WatchRequest) returns (stream Temperature) {
+    option (calls.v1alpha1.response_delivery) = DELIVERY_LIVE;
+  }
+  // Every line must arrive.
+  rpc UploadSchedule(stream ScheduleEntry) returns (UploadScheduleResponse);
+}
+
+message SetTargetRequest {
+  sint32 tenths = 1;
+  string room = 2 [(buf.validate.field).string.max_bytes = 16];
+}
+message SetTargetResponse {}
+message WatchRequest {
+  repeated string rooms = 1 [(buf.validate.field).repeated = {
+    max_items: 4
+    items: {
+      string: {max_bytes: 16}
+    }
+  }];
+}
+message Temperature {
+  sint32 tenths = 1;
+}
+message ScheduleEntry {
+  uint32 minute = 1;
+  sint32 tenths = 2;
+}
+message UploadScheduleResponse {
+  uint32 entries = 1;
+}

@@ -1,0 +1,31 @@
+[package]
+name = "vap-messages"
+description = "The messages and calls of VAP, the Voice Assistant Protocol, generated from its contract"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[features]
+default = ["fixed"]
+# Messages without a heap. Each has room for the largest values that the contract allows.
+fixed = ["dep:heapless", "micropb/container-heapless-0-9"]
+# Messages on the heap, for programs that handle the large ones.
+heap = ["micropb/alloc"]
+
+[dependencies]
+coap-calls.workspace = true
+heapless = { workspace = true, optional = true }
+micropb.workspace = true
+
+[build-dependencies]
+coap-calls-build.workspace = true
+
+[dev-dependencies]
+coap-message.workspace = true
+coap-message-implementations.workspace = true
+
+[lints]
+workspace = true

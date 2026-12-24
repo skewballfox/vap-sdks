@@ -1,0 +1,23 @@
+[workspace]
+resolver = "3"
+members = ["coap-calls", "coap-calls-build", "examples/thermostat", "vap-messages"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+license = "BSD-3-Clause"
+repository = "https://github.com/skewballfox/vap-sdks"
+publish = false
+
+[workspace.dependencies]
+coap-calls = { path = "coap-calls" }
+coap-calls-build = { path = "coap-calls-build" }
+coap-message = "0.3.7"
+coap-message-implementations = "0.2"
+heapless = "0.9"
+micropb = { version = "0.8", default-features = false, features = ["encode", "decode", "enable-64bit", "nesting-limit"] }
+micropb-gen = "0.8"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"

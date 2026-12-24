@@ -1,0 +1,19 @@
+[package]
+name = "thermostat"
+description = "Example: CoAP calls for a contract that is not VAP"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+coap-calls.workspace = true
+heapless.workspace = true
+micropb = { workspace = true, features = ["container-heapless-0-9"] }
+
+[build-dependencies]
+coap-calls-build.workspace = true
+
+[lints]
+workspace = true

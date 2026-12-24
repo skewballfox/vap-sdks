@@ -1,0 +1,19 @@
+[package]
+name = "coap-calls"
+description = "Protobuf service calls over CoAP. No std, no heap, and nothing about voice"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+coap-message.workspace = true
+micropb.workspace = true
+
+[dev-dependencies]
+coap-message-implementations.workspace = true
+
+[lints]
+workspace = true
