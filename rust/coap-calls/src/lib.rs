@@ -1,6 +1,7 @@
 //! Protobuf service calls over CoAP, as in the document "Protobuf calls over CoAP" of the VAP specification.
 //!
-//! This crate only turns calls into bytes, and back. It has no sockets, no clock, no encryption and no heap.
+//! This crate turns calls into bytes and back, and decides what to send again and when. It has no sockets, no clock,
+//! no encryption and no heap.
 //! `coap-calls-build` generates a [`Method`] for each method of a protobuf contract.
 //!
 //! The functions here write the part of a CoAP message that OSCORE encrypts: the code, the options and the payload
@@ -8,9 +9,11 @@
 //! For CoAP without OSCORE, put the message ID and token between the code and the rest.
 #![no_std]
 
+pub mod live;
 pub mod message;
 mod method;
 pub mod packet;
+pub mod repeat;
 mod status;
 
 pub use method::{Direction, Method, Service, Visitor};

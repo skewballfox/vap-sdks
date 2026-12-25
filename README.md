@@ -2,13 +2,13 @@
 
 SDKs for VAP, the [Voice Assistant Protocol](https://github.com/skewballfox/voice-assistant-protocol/tree/v1-draft-spec/protocol). They are optional: the specification and [vap-proto](https://github.com/skewballfox/vap-proto) are enough to build a component in any language.
 
-**Status:** early work. The Rust crates write and read messages, but cannot connect yet.
+**Status:** early work. The Rust crates write, read and resend messages, but cannot connect yet.
 
 ## Rust crates
 
 | Crate | Purpose |
 |---|---|
-| [`coap-calls`](rust/coap-calls) | Protobuf service calls as CoAP messages. `no_std`, no heap |
+| [`coap-calls`](rust/coap-calls) | Protobuf service calls as CoAP messages, and resending for live streams. `no_std`, no heap |
 | [`coap-calls-build`](rust/coap-calls-build) | Code generator for any protobuf contract, for use in `build.rs` |
 | [`vap-messages`](rust/vap-messages) | The messages and calls of VAP |
 
